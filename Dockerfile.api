@@ -1,4 +1,4 @@
-FROM node:24-alpine AS deps
+FROM node:24-bullseye AS deps
 WORKDIR /usr/src/app
 
 COPY package.json package-lock.json ./
@@ -14,7 +14,7 @@ RUN npm --workspace packages/shared run build
 RUN npm --workspace apps/api run prisma:generate
 RUN npm --workspace apps/api run build
 
-FROM node:24-alpine AS runner
+FROM node:24-bullseye AS runner
 WORKDIR /usr/src/app
 
 COPY --from=deps /usr/src/app/node_modules ./node_modules
@@ -28,4 +28,9 @@ COPY --from=deps /usr/src/app/packages/shared/dist ./packages/shared/dist
 EXPOSE 4000
 
 ENV NODE_ENV=production
+
+COPY --from=deps /usr/src/app/scripts/api-entrypoint.sh ./scripts/api-entrypoint.sh
+RUN chmod +x ./scripts/api-entrypoint.sh
+
+ENTRYPOINT ["sh", "./scripts/api-entrypoint.sh"]
 CMD ["node", "apps/api/dist/index.js"]
