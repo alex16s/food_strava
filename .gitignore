@@ -1,0 +1,9 @@
+node_modules
+.DS_Store
+.env
+*.env
+apps/api/dev.db
+apps/api/node_modules
+apps/web/.next
+apps/web/node_modules
+packages/*/node_modules

@@ -1,0 +1,25 @@
+version: '3.9'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    ports:
+      - '4000:4000'
+    environment:
+      DATABASE_URL: 'file:./apps/api/dev.db'
+      JWT_SECRET: 'change-this-secret'
+    volumes:
+      - ./apps/api/dev.db:/usr/src/app/apps/api/dev.db
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    ports:
+      - '3000:3000'
+    environment:
+      NEXT_PUBLIC_API_URL: 'http://api:4000'
+    depends_on:
+      - api
